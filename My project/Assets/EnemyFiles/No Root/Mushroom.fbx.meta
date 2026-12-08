@@ -1,0 +1,212 @@
+fileFormatVersion: 2
+guid: 35b626d5dead5a948bcc31f7205f173d
+AssetOrigin:
+  serializedVersion: 1
+  productId: 391354
+  packageName: Mushroom Monster Cute Series
+  packageVersion: 1.0
+  assetPath: Assets/Mushroom Monster/FBX/No Root/Mushroom.fbx
+  uploadId: 948560
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Mushroom(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mushroom
+      parentName: Mushroom(Clone)
+      position: {x: -0, y: 0, z: 0.000000021690637}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Rig
+      parentName: Mushroom(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.50000006, y: -0.5, z: -0.4999999, w: 0.5}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigLLegPlatform
+      parentName: Mushroom(Clone)
+      position: {x: -0.14420809, y: 0.000000003915336, z: 0.042180356}
+      rotation: {x: 0.50000006, y: -0.5, z: -0.4999999, w: 0.5}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigRLegPlatform
+      parentName: Mushroom(Clone)
+      position: {x: 0.14420807, y: 0.000000003915329, z: 0.042180404}
+      rotation: {x: 0.50000006, y: -0.5, z: -0.4999999, w: 0.5}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigPelvis
+      parentName: Mushroom(Clone)
+      position: {x: 0.0000000012183196, y: 0.11590173, z: 0.027871244}
+      rotation: {x: 0.50000006, y: -0.5, z: -0.4999999, w: 0.5}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigRLeg1
+      parentName: RigPelvis
+      position: {x: -0.005126257, y: -0.001709218, z: -0.1416172}
+      rotation: {x: -0.06547018, y: 0.9975094, z: 0.0232537, w: -0.012161447}
+      scale: {x: 1.02288, y: 1, z: 1}
+    - name: RigLLeg1
+      parentName: RigPelvis
+      position: {x: -0.005126276, y: -0.001709218, z: 0.14161721}
+      rotation: {x: -0.06529825, y: 0.9975209, z: -0.023252832, w: 0.012147295}
+      scale: {x: 1.02288, y: 1, z: 1}
+    - name: RigSpine
+      parentName: RigPelvis
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -6.0757614e-11, y: 0.0000000029421467, z: 0.019492634, w: 0.99981}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigHead
+      parentName: RigSpine
+      position: {x: -0.18222195, y: 0, z: 0.000000001071607}
+      rotation: {x: 2.085974e-10, y: 0.000000007584244, z: 0.019492544, w: 0.99981}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigHair1
+      parentName: RigHead
+      position: {x: -0.16102926, y: 0.0171808, z: -0.0000000033452159}
+      rotation: {x: -4.3553778e-16, y: 0.00000001942438, z: 0.09976197, w: 0.9950113}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigHair2
+      parentName: RigHair1
+      position: {x: -0.19923164, y: 0.000000009536743, z: 0}
+      rotation: {x: -7.1254275e-15, y: 0.0000000016266684, z: 0.008354523, w: 0.99996513}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigHair3
+      parentName: RigHair2
+      position: {x: -0.13559288, y: 0, z: 2.2737367e-15}
+      rotation: {x: -1.8663122e-14, y: 0.0000000034847514, z: 0.01789737, w: 0.99983984}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigEyeR
+      parentName: RigHead
+      position: {x: -0.06696241, y: 0.21744803, z: -0.12277826}
+      rotation: {x: -0.235668, y: 0.047473185, z: 0.11697747, w: 0.9635991}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigRArm1
+      parentName: RigHead
+      position: {x: -0.0056186486, y: 0.00043900966, z: -0.24270883}
+      rotation: {x: -0.022745656, y: -0.79286355, z: 0.020677354, w: 0.60862345}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigRArm2
+      parentName: RigRArm1
+      position: {x: -0.09632108, y: 0.000000014305114, z: 0}
+      rotation: {x: 0.04294959, y: -0.038787372, z: 0.02372057, w: 0.9980422}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigLArm1
+      parentName: RigHead
+      position: {x: -0.0056187054, y: 0.00043900966, z: 0.24270883}
+      rotation: {x: 0.022746293, y: 0.7928635, z: 0.020676648, w: 0.6086235}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigLArm2
+      parentName: RigLArm1
+      position: {x: -0.096321054, y: -0.000000019073486, z: 0}
+      rotation: {x: -0.042949077, y: 0.038785663, z: 0.02371984, w: 0.99804235}
+      scale: {x: 1, y: 1, z: 1}
+    - name: RigEyeL
+      parentName: RigHead
+      position: {x: -0.06696241, y: 0.21744803, z: 0.122778244}
+      rotation: {x: 0.235668, y: -0.04747318, z: 0.11697744, w: 0.9635991}
+      scale: {x: 1, y: 1, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
