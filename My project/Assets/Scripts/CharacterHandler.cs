@@ -8,7 +8,6 @@ public class CharacterHandler : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private Transform characterModel;
     [SerializeField] private Animator animator;
-    [SerializeField] private Animator swordAnimator;
 
     [Header("Input Actions")]
     [SerializeField] private InputActionReference moveAction;
@@ -107,8 +106,6 @@ public class CharacterHandler : MonoBehaviour
         if (animator != null)
             animator.applyRootMotion = false;
 
-        if (swordAnimator != null)
-            swordAnimator.applyRootMotion = false;
     }
 
     private void OnEnable()
@@ -195,9 +192,7 @@ public class CharacterHandler : MonoBehaviour
 
         bool controlLocked = dead || IsHit || IsAttacking;
 
-        Vector2 input = controlLocked
-            ? Vector2.zero
-            : Vector2.ClampMagnitude(moveInput.ReadValue<Vector2>(), 1f);
+        Vector2 input = controlLocked ? Vector2.zero : Vector2.ClampMagnitude(moveInput.ReadValue<Vector2>(), 1f);
 
         Vector3 direction = GetMovementDirection(input);
 
@@ -209,10 +204,7 @@ public class CharacterHandler : MonoBehaviour
         {
             float control = grounded ? 1f : airControl;
 
-            horizontalVelocity = Vector3.MoveTowards(
-                horizontalVelocity,
-                direction * moveSpeed,
-                acceleration * control * dt);
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, direction * moveSpeed, acceleration * control * dt);
         }
 
         if (direction.sqrMagnitude > 0.001f)
@@ -437,11 +429,6 @@ public class CharacterHandler : MonoBehaviour
         animator.CrossFadeInFixedTime(
             fullStateName, animationBlendTime, 0, 0f);
 
-        if (swordAnimator != null)
-        {
-            swordAnimator.CrossFadeInFixedTime(
-                fullStateName, animationBlendTime, 0, 0f);
-        }
 
         currentAnimation = stateName;
     }
