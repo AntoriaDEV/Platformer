@@ -3,18 +3,15 @@ using UnityEngine.SceneManagement;
 
 public class MenuHandler : MonoBehaviour
 {
-    [SerializeField] string gameSceneName = "Level 01";
-    public void StartGame()
+    public void NextScene()
     {
+        int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
 
-        if (!Application.CanStreamedLevelBeLoaded(gameSceneName))
+        if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
         {
-            Debug.LogError("Scene not in Build Profile List");
-            return;
+            Time.timeScale = 1f;
+            SceneManager.LoadSceneAsync(nextSceneIndex);
         }
-
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(gameSceneName);
     }
 
     public void QuitGame()
