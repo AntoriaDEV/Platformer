@@ -1,66 +1,83 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Enemies;
 
 [RequireComponent(typeof(CharacterController))]
 public class CharacterHandler : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private Transform cameraTransform;
-    [SerializeField] private Transform characterModel;
-    [SerializeField] private Animator animator;
+    [SerializeField] Transform cameraTransform;
+    [SerializeField] Transform characterModel;
+    [SerializeField] Animator animator;
 
-    [Header("Input Actions")]
-    [SerializeField] private InputActionReference moveAction;
-    [SerializeField] private InputActionReference jumpAction;
-    [SerializeField] private InputActionReference attackAction;
+    [SerializeField] InputActionReference moveAction;
+    [SerializeField] InputActionReference jumpAction;
+    [SerializeField] InputActionReference attackAction;
 
     [Header("Movement")]
-    [SerializeField, Min(0.1f)] private float moveSpeed = 6f;
-    [SerializeField, Min(0.1f)] private float acceleration = 25f;
-    [SerializeField, Min(0.1f)] private float turnSpeed = 720f;
-    [SerializeField, Range(0f, 1f)] private float airControl = 0.6f;
+    [SerializeField, Min(0.1f)] float moveSpeed = 6f;
+    [SerializeField, Min(0.1f)] float acceleration = 25f;
+    [SerializeField, Min(0.1f)] float turnSpeed = 720f;
+    [SerializeField, Range(0f, 1f)] float airControl = 0.6f;
 
-    [Header("Jump")]
-    [SerializeField, Min(0.1f)] private float jumpHeight = 2f;
-    [SerializeField, Min(0.1f)] private float gravity = 25f;
-    [SerializeField, Min(0f)] private float coyoteTime = 0.15f;
-    [SerializeField, Min(0f)] private float jumpBufferTime = 0.15f;
-    [SerializeField, Min(1f)] private float terminalFallSpeed = 40f;
-
-    [Header("Animation Durations - Seconds")]
-    [SerializeField, Min(0.01f)] private float jumpStartDuration = 0.15f;
-    [SerializeField, Min(0.01f)] private float jumpToFallDuration = 0.12f;
-    [SerializeField, Min(0.01f)] private float landingDuration = 0.2f;
-    [SerializeField, Min(0.01f)] private float playerHitDuration = 0.45f;
-    [SerializeField, Min(0f)] private float animationBlendTime = 0.08f;
+    [Header("Jump stats")]
+    [SerializeField, Min(0.1f)] float jumpHeight = 2f;
+    [SerializeField, Min(0.1f)] float gravity = 25f;
+    [SerializeField, Min(0f)] float coyoteTime = 0.15f;
+    [SerializeField, Min(0f)] float jumpBufferTime = 0.15f;
+    [SerializeField, Min(1f)] float terminalFallSpeed = 40f;
+    [SerializeField, Min(0.01f)] float jumpStartDuration = 0.15f;
+    [SerializeField, Min(0.01f)] float jumpToFallDuration = 0.12f;
+    [SerializeField, Min(0.01f)] float landingDuration = 0.2f;
+    [SerializeField, Min(0.01f)] float playerHitDuration = 0.45f;
+    [SerializeField, Min(0f)] float animationBlendTime = 0.08f;
 
     [Header("Attack")]
-    [SerializeField, Min(0.1f)] private float attack1Duration = 0.65f;
-    [SerializeField, Min(0.1f)] private float attack2Duration = 0.8f;
-    [SerializeField, Range(0f, 1f)] private float comboWindowStart = 0.25f;
+    [SerializeField, Min(0.1f)] float attack1Duration = 0.65f;
+    [SerializeField, Min(0.1f)] float attack2Duration = 0.8f;
+    [SerializeField, Range(0f, 1f)] float comboWindowStart = 0.25f;
+    [SerializeField, Min(0.1f)] float attackRadius = 1f;
+    [SerializeField, Min(1)] int attack1Damage = 25;
+    [SerializeField, Min(1)] int attack2Damage = 40;
 
-    private CharacterController controller;
-    private InputAction moveInput;
-    private InputAction jumpInput;
-    private InputAction attackInput;
+    [SerializeField, Range(0.01f, 0.99f)] float attack1HitTime = 0.45f;
+    [SerializeField, Range(0.01f, 0.99f)] float attack2HitTime = 0.5f;
 
-    private Vector3 horizontalVelocity;
-    private float verticalVelocity;
+    [SerializeField] Transform attackPoint;
+    [SerializeField] LayerMask enemyMask;
 
-    private float lastGroundedTime = float.NegativeInfinity;
-    private float lastJumpPressedTime = float.NegativeInfinity;
+    [Header("Environment mask")]
+    [SerializeField] LayerMask attackObstructionMask;
 
-    private bool jumpConsumed;
-    private bool grounded;
-    private bool dead;
 
-    private float hitTimer;
-    private float landingTimer;
-    private int attackStep;
-    private float attackTimer;
-    private bool comboQueued;
 
-    private enum AirPhase
+    CharacterController controller;
+
+    InputAction moveInput;
+    InputAction jumpInput;
+    InputAction attackInput;
+
+    Vector3 horizontalVelocity;
+
+    float verticalVelocity;
+    float lastGroundedTime = float.NegativeInfinity;
+    float lastJumpPressedTime = float.NegativeInfinity;
+
+    bool jumpConsumed;
+    bool grounded;
+    bool dead;
+    bool comboQueued;
+    bool attackDamageApplied;
+
+    float hitTimer;
+    float landingTimer;
+    float attackTimer;
+
+    int attackStep;
+
+    readonly HashSet<EnemyHandler> hitEnemies = new HashSet<EnemyHandler>();
+
+    enum AirPhase
     {
         None,
         Jump,
@@ -69,32 +86,38 @@ public class CharacterHandler : MonoBehaviour
         FallLoop
     }
 
-    private AirPhase airPhase;
-    private float airPhaseTimer;
-    private string currentAnimation;
+    AirPhase airPhase;
+
+    float airPhaseTimer;
+    string currentAnimation;
 
     public bool IsDead => dead;
     public bool IsHit => hitTimer > 0f;
     public bool IsAttacking => attackStep != 0;
 
-    private void Awake()
+    void Awake()
     {
         controller = GetComponent<CharacterController>();
 
-        if (characterModel == null)
+        if (!characterModel)
+        {
             characterModel = transform;
+        }
 
-        if (animator == null)
+        if (!animator)
+        {
             animator = GetComponentInChildren<Animator>();
+        }
 
-        if (cameraTransform == null && Camera.main != null)
+        if (!cameraTransform && Camera.main)
+        {
             cameraTransform = Camera.main.transform;
+        }
 
-        if (moveAction == null || moveAction.action == null ||
-            jumpAction == null || jumpAction.action == null ||
-            attackAction == null || attackAction.action == null)
+        if (!moveAction || moveAction.action == null || !jumpAction || jumpAction.action == null || !attackAction || attackAction.action == null)
         {
             Debug.LogError("Assign Move, Jump, and Attack actions.", this);
+
             enabled = false;
             return;
         }
@@ -103,53 +126,67 @@ public class CharacterHandler : MonoBehaviour
         jumpInput = jumpAction.action.Clone();
         attackInput = attackAction.action.Clone();
 
-        if (animator != null)
+        if (animator)
+        {
             animator.applyRootMotion = false;
+        }
 
+        if (!attackPoint)
+        {
+            Debug.LogWarning("Assign an Attack Point to enable attack damage.", this);
+        }
+
+        Cursor.lockState = CursorLockMode.Locked;
     }
 
-    private void OnEnable()
+    void OnEnable()
     {
         moveInput?.Enable();
         jumpInput?.Enable();
         attackInput?.Enable();
     }
 
-    private void OnDisable()
+    void OnDisable()
     {
         moveInput?.Disable();
         jumpInput?.Disable();
         attackInput?.Disable();
 
         horizontalVelocity = Vector3.zero;
+
         lastGroundedTime = float.NegativeInfinity;
         lastJumpPressedTime = float.NegativeInfinity;
 
         hitTimer = 0f;
         landingTimer = 0f;
+
         CancelAttack();
+
         airPhase = AirPhase.None;
         currentAnimation = null;
     }
 
-    private void OnDestroy()
+    void OnDestroy()
     {
         moveInput?.Dispose();
         jumpInput?.Dispose();
         attackInput?.Dispose();
     }
 
-    private void Update()
+    void Update()
     {
         float dt = Time.deltaTime;
+
         if (dt <= 0f)
+        {
             return;
+        }
 
         hitTimer = Mathf.Max(0f, hitTimer - dt);
         landingTimer = Mathf.Max(0f, landingTimer - dt);
 
-        // isGrounded describes the previous CharacterController.Move.
         grounded = controller.isGrounded && verticalVelocity <= 0f;
+
         bool groundedBeforeMove = grounded;
 
         if (grounded)
@@ -164,20 +201,20 @@ public class CharacterHandler : MonoBehaviour
         if (!dead && !IsHit)
         {
             if (jumpInput.WasPressedThisFrame())
+            {
                 lastJumpPressedTime = Time.time;
+            }
 
             UpdateAttack(dt);
 
-            bool bufferedJump =
-                Time.time - lastJumpPressedTime <= jumpBufferTime;
+            bool bufferedJump = Time.time - lastJumpPressedTime <= jumpBufferTime;
 
-            bool canJump =
-                !jumpConsumed &&
-                Time.time - lastGroundedTime <= coyoteTime;
+            bool canJump = !jumpConsumed && Time.time - lastGroundedTime <= coyoteTime;
 
             if (bufferedJump && canJump && !IsAttacking)
             {
                 verticalVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
+
                 jumpConsumed = true;
                 jumpedThisFrame = true;
                 grounded = false;
@@ -212,31 +249,28 @@ public class CharacterHandler : MonoBehaviour
             characterModel.rotation = Quaternion.RotateTowards(
                 characterModel.rotation,
                 Quaternion.LookRotation(direction, Vector3.up),
-                turnSpeed * dt);
+                turnSpeed * dt
+            );
         }
 
-        verticalVelocity = Mathf.Max(
-            verticalVelocity - gravity * dt,
-            -terminalFallSpeed);
+        verticalVelocity = Mathf.Max(verticalVelocity - gravity * dt, -terminalFallSpeed);
 
-        CollisionFlags collisions = controller.Move(
-            (horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+        CollisionFlags collisions = controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * dt
+        );
 
-        if ((collisions & CollisionFlags.Above) != 0 &&
-            verticalVelocity > 0f)
+        if ((collisions & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
         {
             verticalVelocity = 0f;
         }
 
-        grounded =
-            (collisions & CollisionFlags.Below) != 0 &&
-            verticalVelocity <= 0f;
+        grounded = (collisions & CollisionFlags.Below) != 0 && verticalVelocity <= 0f;
 
         if (grounded)
         {
-            // Detect touchdown, including a jump into a low ceiling.
             if (!groundedBeforeMove || jumpedThisFrame)
+            {
                 landingTimer = landingDuration;
+            }
 
             lastGroundedTime = Time.time;
             jumpConsumed = false;
@@ -247,7 +281,6 @@ public class CharacterHandler : MonoBehaviour
         {
             landingTimer = 0f;
 
-            // Falling off a platform cancels grounded attacks.
             CancelAttack();
             UpdateAirPhase(dt);
         }
@@ -255,61 +288,66 @@ public class CharacterHandler : MonoBehaviour
         UpdateAnimation();
     }
 
-    private Vector3 GetMovementDirection(Vector2 input)
+    Vector3 GetMovementDirection(Vector2 input)
     {
-        Vector3 forward = cameraTransform != null
-            ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up)
-            : Vector3.forward;
+        Vector3 forward = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up) : Vector3.forward;
 
-        if (forward.sqrMagnitude < 0.001f && cameraTransform != null)
+        if (forward.sqrMagnitude < 0.001f && cameraTransform)
         {
-            forward = Vector3.ProjectOnPlane(
-                cameraTransform.up, Vector3.up);
+            forward = Vector3.ProjectOnPlane(cameraTransform.up, Vector3.up);
         }
 
         forward.Normalize();
+
         Vector3 right = Vector3.Cross(Vector3.up, forward);
 
         return forward * input.y + right * input.x;
     }
 
-    private void SetAirPhase(AirPhase phase)
+    void SetAirPhase(AirPhase phase)
     {
         airPhase = phase;
         airPhaseTimer = 0f;
     }
 
-    private void UpdateAirPhase(float dt)
+    void UpdateAirPhase(float dt)
     {
         airPhaseTimer += dt;
 
         switch (airPhase)
         {
             case AirPhase.None:
-                // Walked off a ledge without jumping.
                 SetAirPhase(AirPhase.FallLoop);
                 break;
 
             case AirPhase.Jump:
                 if (verticalVelocity <= 0f)
+                {
                     SetAirPhase(AirPhase.JumpToFall);
+                }
                 else if (airPhaseTimer >= jumpStartDuration)
+                {
                     SetAirPhase(AirPhase.JumpLoop);
+                }
                 break;
 
             case AirPhase.JumpLoop:
                 if (verticalVelocity <= 0f)
+                {
                     SetAirPhase(AirPhase.JumpToFall);
+                }
                 break;
 
             case AirPhase.JumpToFall:
                 if (airPhaseTimer >= jumpToFallDuration)
+                {
                     SetAirPhase(AirPhase.FallLoop);
+                }
                 break;
         }
     }
 
-    private void UpdateAttack(float dt)
+    void UpdateAttack(float dt)
     {
         bool pressed = attackInput.WasPressedThisFrame();
 
@@ -322,50 +360,112 @@ public class CharacterHandler : MonoBehaviour
         if (!IsAttacking)
         {
             if (pressed)
+            {
                 StartAttack(1);
+            }
 
             return;
         }
 
         attackTimer += dt;
 
-        if (attackStep == 1 && pressed &&
-            attackTimer >= attack1Duration * comboWindowStart &&
-            attackTimer < attack1Duration)
+        if (attackStep == 1 && pressed && attackTimer >= attack1Duration * comboWindowStart && attackTimer < attack1Duration)
         {
             comboQueued = true;
         }
 
-        float duration = attackStep == 1
-            ? attack1Duration
-            : attack2Duration;
+        float duration = attackStep == 1 ? attack1Duration : attack2Duration;
+        float hitTime = attackStep == 1 ? attack1HitTime : attack2HitTime;
+
+        if (!attackDamageApplied && attackTimer >= duration * hitTime)
+        {
+            attackDamageApplied = true;
+            ApplyAttackDamage();
+        }
 
         if (attackTimer >= duration)
         {
             if (attackStep == 1 && comboQueued)
+            {
                 StartAttack(2);
+            }
             else
+            {
                 CancelAttack();
+            }
         }
     }
 
-    private void StartAttack(int step)
+    void StartAttack(int step)
     {
         attackStep = step;
         attackTimer = 0f;
+
         comboQueued = false;
+        attackDamageApplied = false;
+
+        hitEnemies.Clear();
+
         landingTimer = 0f;
         lastJumpPressedTime = float.NegativeInfinity;
     }
 
-    private void CancelAttack()
+    void CancelAttack()
     {
         attackStep = 0;
         attackTimer = 0f;
+
         comboQueued = false;
+        attackDamageApplied = false;
+
+        hitEnemies.Clear();
     }
 
-    private void UpdateAnimation()
+    void ApplyAttackDamage()
+    {
+        if (dead || IsHit || !IsAttacking || !attackPoint)
+        {
+            return;
+        }
+
+        int damage = attackStep == 1 ? attack1Damage : attack2Damage;
+
+        Collider[] hits = Physics.OverlapSphere(
+            attackPoint.position,
+            attackRadius,
+            enemyMask,
+            QueryTriggerInteraction.Collide
+        );
+
+        Vector3 origin = controller.bounds.center;
+
+        foreach (Collider hit in hits)
+        {
+            EnemyHandler enemy = hit.GetComponentInParent<EnemyHandler>();
+
+            if (!enemy || hitEnemies.Contains(enemy))
+            {
+                continue;
+            }
+
+            Vector3 target = hit.ClosestPoint(origin);
+
+            if (Physics.Linecast(
+                origin,
+                target,
+                attackObstructionMask,
+                QueryTriggerInteraction.Ignore
+            ))
+            {
+                continue;
+            }
+
+            hitEnemies.Add(enemy);
+            enemy.TakeDamage(damage);
+        }
+    }
+
+    void UpdateAnimation()
     {
         if (dead)
         {
@@ -392,12 +492,15 @@ public class CharacterHandler : MonoBehaviour
                 case AirPhase.Jump:
                     PlayAnimation("Jump");
                     break;
+
                 case AirPhase.JumpLoop:
                     PlayAnimation("JumpLoop");
                     break;
+
                 case AirPhase.JumpToFall:
                     PlayAnimation("JumpToFallTransition");
                     break;
+
                 default:
                     PlayAnimation("FallLoop");
                     break;
@@ -412,55 +515,74 @@ public class CharacterHandler : MonoBehaviour
             return;
         }
 
-        PlayAnimation(
-            horizontalVelocity.sqrMagnitude > 0.01f ? "Run" : "Idle");
+        PlayAnimation(horizontalVelocity.sqrMagnitude > 0.01f ? "Run" : "Idle");
     }
 
-    private void PlayAnimation(string stateName, bool restart = false)
+    void PlayAnimation(string stateName, bool restart = false)
     {
-        if (animator == null)
+        if (!animator)
+        {
             return;
+        }
 
         if (!restart && currentAnimation == stateName)
+        {
             return;
+        }
 
         string fullStateName = "Base Layer." + stateName;
 
-        animator.CrossFadeInFixedTime(
-            fullStateName, animationBlendTime, 0, 0f);
-
+        animator.CrossFadeInFixedTime(fullStateName, animationBlendTime, 0, 0f);
 
         currentAnimation = stateName;
     }
 
-    // Call from your damage/health script after a nonfatal hit.
     public void TakeHit()
     {
         if (dead)
+        {
             return;
+        }
 
         CancelAttack();
+
         landingTimer = 0f;
         hitTimer = playerHitDuration;
+
         horizontalVelocity = Vector3.zero;
         lastJumpPressedTime = float.NegativeInfinity;
 
         PlayAnimation("PlayerHit", true);
     }
 
-    // Call from your damage/health script when health reaches zero.
     public void Die()
     {
         if (dead)
+        {
             return;
+        }
 
         dead = true;
+
         CancelAttack();
+
         hitTimer = 0f;
         landingTimer = 0f;
+
         horizontalVelocity = Vector3.zero;
         lastJumpPressedTime = float.NegativeInfinity;
 
         PlayAnimation("Death", true);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        if (!attackPoint)
+        {
+            return;
+        }
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(attackPoint.position, attackRadius);
     }
 }
