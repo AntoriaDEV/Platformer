@@ -45,6 +45,7 @@ public class CharacterHandler : MonoBehaviour
 
     [SerializeField] Transform attackPoint;
     [SerializeField] LayerMask enemyMask;
+    [SerializeField] LayerMask coinMask = 1;
 
     [Header("Environment mask")]
     [SerializeField] LayerMask attackObstructionMask;
@@ -433,7 +434,7 @@ public class CharacterHandler : MonoBehaviour
         Collider[] hits = Physics.OverlapSphere(
             attackPoint.position,
             attackRadius,
-            enemyMask,
+            enemyMask | coinMask,
             QueryTriggerInteraction.Collide
         );
 
@@ -441,22 +442,25 @@ public class CharacterHandler : MonoBehaviour
 
         foreach (Collider hit in hits)
         {
-            EnemyHandler enemy = hit.GetComponentInParent<EnemyHandler>();
+            int layer = 1 << hit.gameObject.layer;
+            CoinHandler coin = (coinMask.value & layer) != 0 ? hit.GetComponentInParent<CoinHandler>() : null;
+            EnemyHandler enemy = (enemyMask.value & layer) != 0 ? hit.GetComponentInParent<EnemyHandler>() : null;
 
-            if (!enemy || hitEnemies.Contains(enemy))
+            if (!coin && (!enemy || hitEnemies.Contains(enemy)))
             {
                 continue;
             }
 
             Vector3 target = hit.ClosestPoint(origin);
 
-            if (Physics.Linecast(
-                origin,
-                target,
-                attackObstructionMask,
-                QueryTriggerInteraction.Ignore
-            ))
+            if (Physics.Linecast(origin, target, attackObstructionMask, QueryTriggerInteraction.Ignore))
             {
+                continue;
+            }
+
+            if (coin)
+            {
+                coin.Collect();
                 continue;
             }
 

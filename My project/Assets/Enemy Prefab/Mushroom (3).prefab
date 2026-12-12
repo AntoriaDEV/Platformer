@@ -245,12 +245,12 @@ MonoBehaviour:
     runSpeed: 4
     detectionRange: 15
     loseRange: 30
-    headHitRange: 0.5
+    headHitRange: 1.5
     sporeHitRange: 6
     headHitDamage: 15
     sporeHitDamage: 10
     attackCooldown: 2
-    sporesChance: 0.35
+    sporesChance: 0.45
   animator: {fileID: 2755140885723211595}
   sporeAttackHandler: {fileID: 4990267630052415585}
   player: {fileID: 0}
@@ -261,7 +261,6 @@ MonoBehaviour:
   sightHeight: 1
   repathInterval: 0.2
   undergroundDelay: 0.5
-  corpseLifetime: 5
   underground: Base Layer.Underground
   spawn: Base Layer.Spawn
   walk: Base Layer.Walk Forward In Place

@@ -1,24 +1,30 @@
 using UnityEngine;
-using UnityEngine.Events;
+using System;
 
 namespace Enemies
 {
     public class EnemyDamageHandler : MonoBehaviour
     {
-        [SerializeField, Min(1)]
-        private int maxHealth = 100;
+        [SerializeField, Min(1)] int maxHealth = 100;
 
-        private CharacterHandler character;
-        private int currentHealth;
+        CharacterHandler character;
 
+        int currentHealth;
+
+        public event Action HealthChanged;
+
+        public int MaxHealth => Mathf.Max(1, maxHealth);
         public int CurrentHealth => currentHealth;
 
         public bool IsAlive => currentHealth > 0 && character != null && !character.IsDead;
 
-        private void Awake()
+        void Awake()
         {
             character = GetComponent<CharacterHandler>();
-            currentHealth = Mathf.Max(1, maxHealth);
+
+            currentHealth = MaxHealth;
+
+            HealthChanged?.Invoke();
         }
 
         public void TakeDamage(int amount)
@@ -29,6 +35,8 @@ namespace Enemies
             }
 
             currentHealth = Mathf.Max(0, currentHealth - amount);
+
+            HealthChanged?.Invoke();
 
             if (currentHealth == 0)
             {
@@ -41,4 +49,3 @@ namespace Enemies
         }
     }
 }
-

@@ -24,14 +24,7 @@ namespace Enemies
         readonly HashSet<EnemyDamageHandler> damagedPlayers =
             new HashSet<EnemyDamageHandler>();
 
-        public void Launch(
-            Vector3 velocity,
-            int amount,
-            float blastRadius,
-            float radius,
-            LayerMask players,
-            LayerMask environment,
-            Transform source)
+        public void Launch(Vector3 velocity, int amount, float blastRadius, float radius, LayerMask players, LayerMask environment, Transform source)
         {
             body = GetComponent<Rigidbody>();
             sphere = GetComponent<SphereCollider>();
@@ -74,8 +67,7 @@ namespace Enemies
 
         void OnCollisionEnter(Collision collision)
         {
-            if (!launched || impacted ||
-                (owner && collision.transform.IsChildOf(owner)))
+            if (!launched || impacted || (owner && collision.transform.IsChildOf(owner)))
             {
                 return;
             }
@@ -95,20 +87,14 @@ namespace Enemies
 
             foreach (Collider hit in hits)
             {
-                EnemyDamageHandler target =
-                    hit.GetComponentInParent<EnemyDamageHandler>();
+                EnemyDamageHandler target = hit.GetComponentInParent<EnemyDamageHandler>();
 
                 if (!target || !target.IsAlive || damagedPlayers.Contains(target))
                 {
                     continue;
                 }
 
-                if (Physics.Linecast(
-                    center,
-                    hit.ClosestPoint(center),
-                    envMask,
-                    QueryTriggerInteraction.Ignore
-                ))
+                if (Physics.Linecast(center, hit.ClosestPoint(center), envMask, QueryTriggerInteraction.Ignore))
                 {
                     continue;
                 }

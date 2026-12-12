@@ -59,24 +59,12 @@ namespace Enemies
 
             if (!CanFire || !target)
             {
-                Debug.LogWarning(
-                    "Assign the spore muzzle, projectile and landing marker prefab.",
-                    this
-                );
-
                 return false;
             }
 
             Vector3 origin = target.position + Vector3.up * groundSearchHeight;
 
-            if (!Physics.Raycast(
-                origin,
-                Vector3.down,
-                out RaycastHit ground,
-                groundSearchHeight + groundSearchDepth,
-                envMask,
-                QueryTriggerInteraction.Ignore
-            ))
+            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit ground, groundSearchHeight + groundSearchDepth, envMask, QueryTriggerInteraction.Ignore))
             {
                 return false;
             }
@@ -87,8 +75,7 @@ namespace Enemies
 
             float time = Mathf.Max(0.1f, flightTime);
 
-            launchVelocity =
-                (destination - launchPosition - 0.5f * Physics.gravity * time * time) / time;
+            launchVelocity = (destination - launchPosition - 0.5f * Physics.gravity * time * time) / time;
 
             Vector3 markerPosition = ground.point;
             Vector3 markerNormal = ground.normal;
@@ -97,34 +84,18 @@ namespace Enemies
             points.Clear();
             points.Add(previous);
 
-            int sampleCount = Mathf.Clamp(
-                Mathf.CeilToInt(time / Mathf.Max(0.005f, sampleRate)),
-                1,
-                2048
-            );
+            int sampleCount = Mathf.Clamp(Mathf.CeilToInt(time / Mathf.Max(0.005f, sampleRate)), 1, 2048);
 
             for (int i = 1; i <= sampleCount; i++)
             {
                 float sampleTime = time * i / sampleCount;
 
-                Vector3 next = CalculatePosition(
-                    launchPosition,
-                    launchVelocity,
-                    sampleTime
-                );
+                Vector3 next = CalculatePosition(launchPosition, launchVelocity, sampleTime);
 
                 Vector3 segment = next - previous;
                 float distance = segment.magnitude;
 
-                if (distance > 0.0001f && Physics.SphereCast(
-                    previous,
-                    projectileRadius,
-                    segment / distance,
-                    out RaycastHit hit,
-                    distance,
-                    envMask,
-                    QueryTriggerInteraction.Ignore
-                ))
+                if (distance > 0.0001f && Physics.SphereCast(previous, projectileRadius, segment / distance, out RaycastHit hit, distance, envMask, QueryTriggerInteraction.Ignore))
                 {
                     points.Add(previous + segment.normalized * hit.distance);
 
@@ -142,17 +113,9 @@ namespace Enemies
             line.enabled = true;
             line.SetPositions(points.ToArray());
 
-            landingMarker = Instantiate(
-                landingMarkerPrefab,
-                markerPosition + markerNormal * 0.02f,
-                Quaternion.FromToRotation(Vector3.up, markerNormal)
-            );
+            landingMarker = Instantiate(landingMarkerPrefab, markerPosition + markerNormal * 0.02f, Quaternion.FromToRotation(Vector3.up, markerNormal));
 
-            landingMarker.localScale = new Vector3(
-                damageRadius * 2f,
-                1f,
-                damageRadius * 2f
-            );
+            landingMarker.localScale = new Vector3(damageRadius * 2f, 1f, damageRadius * 2f);
 
             landingMarker.gameObject.SetActive(true);
 
@@ -174,23 +137,11 @@ namespace Enemies
                 return;
             }
 
-            SporeProjectile shot = Instantiate(
-                projectile,
-                launchPosition,
-                Quaternion.identity
-            );
+            SporeProjectile shot = Instantiate(projectile, launchPosition, Quaternion.identity);
 
             shot.gameObject.SetActive(true);
 
-            shot.Launch(
-                launchVelocity,
-                damage,
-                damageRadius,
-                projectileRadius,
-                playerMask,
-                envMask,
-                owner
-            );
+            shot.Launch(launchVelocity, damage, damageRadius, projectileRadius, playerMask, envMask, owner);
 
             CancelPreview();
         }

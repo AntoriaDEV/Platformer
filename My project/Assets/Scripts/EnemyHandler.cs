@@ -34,7 +34,6 @@ namespace Enemies
         [SerializeField] float sightHeight = 1f;
         [SerializeField, Min(0.05f)] float repathInterval = 0.2f;
         [SerializeField, Min(0)] float undergroundDelay = 0.5f;
-        [SerializeField, Min(0)] float corpseLifetime = 5f;
 
         [SerializeField] string underground = "Base Layer.Underground";
         [SerializeField] string spawn = "Base Layer.Spawn";
@@ -93,6 +92,7 @@ namespace Enemies
         void OnEnable()
         {
             ready = false;
+
             StartCoroutine(Initialize());
         }
 
@@ -106,6 +106,7 @@ namespace Enemies
             }
 
             StopMoving();
+
             ready = false;
         }
 
@@ -124,13 +125,12 @@ namespace Enemies
 
             if (stats == null || !animator || !animator.runtimeAnimatorController)
             {
-                Debug.LogError("Assign enemy stats and an Animator Controller on the prefab.", this);
-
                 enabled = false;
                 yield break;
             }
 
             health = Mathf.Max(1, stats.health);
+
             dead = tracking = false;
             busy = true;
 
@@ -143,6 +143,7 @@ namespace Enemies
             StopMoving();
 
             Play(underground);
+
             yield return new WaitForSeconds(undergroundDelay);
 
             yield return ActionAnimation(spawn);
@@ -172,12 +173,13 @@ namespace Enemies
                 }
             }
 
-            if (!player || !player.gameObject.activeInHierarchy ||
-                (enemyDamageHandler && !enemyDamageHandler.IsAlive))
+            if (!player || !player.gameObject.activeInHierarchy || (enemyDamageHandler && !enemyDamageHandler.IsAlive))
             {
                 tracking = false;
+
                 StopMoving();
                 Idle();
+
                 return;
             }
 
@@ -197,6 +199,7 @@ namespace Enemies
             {
                 StopMoving();
                 Idle();
+
                 return;
             }
 
@@ -206,22 +209,17 @@ namespace Enemies
             {
                 if (distance <= stats.headHitRange)
                 {
-                    bool useSpores =
-                        distance <= stats.sporeHitRange &&
-                        sporeAttackHandler &&
-                        sporeAttackHandler.CanFire &&
-                        UnityEngine.Random.value < stats.sporesChance;
+                    bool useSpores = distance <= stats.sporeHitRange && sporeAttackHandler && sporeAttackHandler.CanFire && UnityEngine.Random.value < stats.sporesChance;
 
                     StartCoroutine(Attack(useSpores));
+
                     return;
                 }
 
-                if (distance <= stats.sporeHitRange &&
-                    stats.sporesChance > 0 &&
-                    sporeAttackHandler &&
-                    sporeAttackHandler.CanFire)
+                if (distance <= stats.sporeHitRange && stats.sporesChance > 0 && sporeAttackHandler && sporeAttackHandler.CanFire)
                 {
                     StartCoroutine(Attack(true));
+
                     return;
                 }
             }
@@ -231,12 +229,14 @@ namespace Enemies
                 StopMoving();
                 FacePlayer();
                 Idle();
+
                 return;
             }
 
             if (!CanNavigate)
             {
                 Idle();
+
                 return;
             }
 
@@ -247,6 +247,7 @@ namespace Enemies
             if (Time.time >= nextRepath)
             {
                 nextRepath = Time.time + repathInterval;
+
                 agent.SetDestination(player.position);
             }
 
@@ -289,6 +290,7 @@ namespace Enemies
             }
 
             Vector3 direction = player.position - transform.position;
+
             direction.y = 0;
 
             if (direction.sqrMagnitude > 0.001f)
@@ -312,14 +314,9 @@ namespace Enemies
                 {
                     yield return new WaitForSeconds(sporeAttackHandler.PreviewTime);
 
-                    if (player && player.gameObject.activeInHierarchy &&
-                        (!enemyDamageHandler || enemyDamageHandler.IsAlive))
+                    if (player && player.gameObject.activeInHierarchy && (!enemyDamageHandler || enemyDamageHandler.IsAlive))
                     {
-                        yield return ActionAnimation(
-                            sporesAttack,
-                            sporesHitTime,
-                            () => sporeAttackHandler.Fire(stats.sporeHitDamage, transform)
-                        );
+                        yield return ActionAnimation(sporesAttack, sporesHitTime, () => sporeAttackHandler.Fire(stats.sporeHitDamage, transform));
                     }
 
                     sporeAttackHandler.CancelPreview();
@@ -331,6 +328,7 @@ namespace Enemies
             }
 
             nextAttack = Time.time + stats.attackCooldown;
+
             busy = false;
 
             Idle();
@@ -349,6 +347,7 @@ namespace Enemies
             }
 
             Vector3 direction = player.position - transform.position;
+
             direction.y = 0;
 
             if (Vector3.Angle(transform.forward, direction) > headHalfAngle)
@@ -390,6 +389,7 @@ namespace Enemies
             if (health == 0)
             {
                 dead = true;
+
                 StartCoroutine(Death());
             }
             else
@@ -403,6 +403,7 @@ namespace Enemies
             yield return ActionAnimation(takeDamage);
 
             nextAttack = Time.time + stats.attackCooldown;
+
             busy = false;
 
             Idle();
@@ -420,8 +421,9 @@ namespace Enemies
                 agent.enabled = false;
             }
 
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
             yield return ActionAnimation(die);
-            yield return new WaitForSeconds(corpseLifetime);
 
             Destroy(gameObject);
         }
@@ -438,10 +440,12 @@ namespace Enemies
             if (!animator.HasState(0, hash))
             {
                 Debug.LogError("Missing Animator state: " + state, this);
+
                 return false;
             }
 
             currentAnimation = hash;
+
             animator.CrossFadeInFixedTime(hash, 0.1f, 0, 0f);
 
             return true;
@@ -455,6 +459,7 @@ namespace Enemies
             }
 
             int hash = Animator.StringToHash(state);
+
             float deadline = Time.time + animationTimeout;
 
             bool entered = false;
@@ -483,6 +488,7 @@ namespace Enemies
                 if (!applied && info.normalizedTime >= contact)
                 {
                     applied = true;
+
                     hit?.Invoke();
                 }
 
@@ -495,7 +501,7 @@ namespace Enemies
 
         void Idle()
         {
-            if (idles == null || idles.Length == 0)
+            if (dead || idles == null || idles.Length == 0)
             {
                 return;
             }

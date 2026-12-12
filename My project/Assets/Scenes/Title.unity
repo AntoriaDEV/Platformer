@@ -431,8 +431,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 829528845}
-        m_TargetAssemblyTypeName: MenuHandler, Assembly-CSharp
-        m_MethodName: NextScene
+        m_TargetAssemblyTypeName: SceneHandler, Assembly-CSharp
+        m_MethodName: PlayGame
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -595,7 +595,7 @@ GameObject:
   - component: {fileID: 829528846}
   - component: {fileID: 829528845}
   m_Layer: 0
-  m_Name: MenuHandler
+  m_Name: SceneHandler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -610,9 +610,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 829528844}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94b3656cf21ef5848b383634e2858a24, type: 3}
+  m_Script: {fileID: 11500000, guid: 0845e4aaa7be6b44fb5089a32531eb80, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MenuHandler
+  m_EditorClassIdentifier: Assembly-CSharp::SceneHandler
+  gameScene: GameScene
+  gameOverScene: GameOver
+  titleScene: Title
 --- !u!4 &829528846
 Transform:
   m_ObjectHideFlags: 0
@@ -977,7 +980,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 829528845}
-        m_TargetAssemblyTypeName: MenuHandler, Assembly-CSharp
+        m_TargetAssemblyTypeName: SceneHandler, Assembly-CSharp
         m_MethodName: QuitGame
         m_Mode: 1
         m_Arguments:
