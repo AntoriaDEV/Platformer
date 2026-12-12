@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -31,6 +32,10 @@ public class CharacterHandler : MonoBehaviour
     [SerializeField, Min(0.01f)] float landingDuration = 0.2f;
     [SerializeField, Min(0.01f)] float playerHitDuration = 0.45f;
     [SerializeField, Min(0f)] float animationBlendTime = 0.08f;
+
+    [Header("Death")]
+    [SerializeField] string gameOverScene = "GameOver";
+    [SerializeField, Min(0.1f)] float deathAnimationTimeout = 5f;
 
     [Header("Attack")]
     [SerializeField, Min(0.1f)] float attack1Duration = 0.65f;
@@ -576,7 +581,39 @@ public class CharacterHandler : MonoBehaviour
         horizontalVelocity = Vector3.zero;
         lastJumpPressedTime = float.NegativeInfinity;
 
-        PlayAnimation("Death", true);
+        StartCoroutine(Death());
+    }
+
+    IEnumerator Death()
+    {
+        int deathState = Animator.StringToHash("Base Layer.Death");
+
+        if (animator && animator.isActiveAndEnabled && animator.runtimeAnimatorController &&
+            animator.HasState(0, deathState))
+        {
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            PlayAnimation("Death", true);
+
+            float deadline = Time.unscaledTime + deathAnimationTimeout;
+
+            while (Time.unscaledTime < deadline)
+            {
+                yield return null;
+
+                if (!animator || !animator.isActiveAndEnabled)
+                {
+                    break;
+                }
+
+                AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+
+                if (info.fullPathHash == deathState && info.normalizedTime >= 1f)
+                {
+                    break;
+                }
+            }
+        }
     }
 
     void OnDrawGizmosSelected()
